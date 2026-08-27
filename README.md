@@ -145,27 +145,6 @@ The application is contained in a single HTML file with its CSS and JavaScript i
 
 ---
 
-## 🚀 Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/YOUR-USERNAME/automated-boq-generator.git
-```
-
-### 2. Open the application
-
-Open:
-
-```text
-Automated BOQ generator.html
-```
-
-in a modern web browser.
-
-No Node.js, npm, or build process is required.
-
----
 
 ## 🔑 API Configuration
 
@@ -344,31 +323,6 @@ BOQ Editing
 Save / Load
 Templates
 ```
-
----
-
-## 📜 License
-
-Add your preferred license before publishing this repository.
-
-For example:
-
-```text
-MIT License
-```
-
-If this project is proprietary to Muktai Power Solutions, consider using a proprietary license instead.
-
----
-
-## 🏢 About
-
-**Muktai Power Solutions**
-
-Electrical & Civil Engineering Contractors  
-Amravati, Maharashtra, India
-
-This project was developed to simplify BOQ preparation and provide a faster starting point for project estimation.
 
 ---
 
