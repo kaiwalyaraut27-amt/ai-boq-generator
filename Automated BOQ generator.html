@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Muktai Power Solutions | Automated BOQ Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f6f8fb;--surface:#ffffff;--surface2:#f0f5fb;--surface3:#e8f0f8;
+  --border:#dfe8f2;--border2:#c9d8e7;
+  --text:#132033;--muted:#607088;--soft:#8b99aa;
+  --blue:#2563eb;--blue2:#1d4ed8;--blueg:#e8f0ff;
+  --green:#10b981;--greeng:#e6f8f1;
+  --amber:#f59e0b;--amberg:#fff4dc;
+  --red:#ef4444;--redg:#ffecec;
+  --purple:#7c3aed;--purpleg:#f1ebff;
+  --cyan:#0891b2;--cyang:#e5f8fc;
+  --shadow:0 18px 45px rgba(30,48,80,.08);
+  --radius:8px;
+  --font:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px}
+button,input,select,textarea{font:inherit}
+button{border:0;cursor:pointer}
+.portal{min-height:100vh;display:grid;grid-template-columns:252px 1fr}
+.sidebar{background:#fbfdff;border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{padding:22px 20px 18px;border-bottom:1px solid var(--border)}
+.brand-row{display:flex;align-items:center;gap:12px}
+.brand-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;color:#fff;box-shadow:0 10px 24px rgba(37,99,235,.2)}
+.brand-icon i{font-size:24px}
+.brand-name{font-size:14px;font-weight:800;letter-spacing:.2px}
+.brand-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.nav{padding:16px 12px;flex:1;overflow-y:auto}
+.nav-title{font-size:11px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.8px;padding:14px 10px 8px}
+.nav-item{width:100%;height:40px;display:flex;align-items:center;gap:10px;border-radius:8px;padding:0 10px;color:var(--muted);font-weight:600;margin-bottom:4px;background:transparent;border:0;text-align:left}
+.nav-item i{font-size:19px;width:20px;text-align:center}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--blueg);color:var(--blue)}
+.badge{margin-left:auto;background:var(--blue);color:#fff;border-radius:999px;font-size:11px;padding:2px 7px;font-weight:800}
+.saved-mini-list{padding:0 12px 12px;display:grid;gap:8px}
+.saved-mini{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:9px 10px;cursor:pointer;transition:.15s}
+.saved-mini:hover{border-color:var(--blue)}
+.saved-mini strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved-mini span{display:block;font-size:11px;color:var(--soft);margin-top:2px}
+.status-box{margin:12px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-size:12px}
+.status-box.ok{color:#047857}
+.status-box.bad{color:#b91c1c}
+.main{min-width:0}
+.topbar{height:72px;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5}
+.title h1{font-size:20px;line-height:1.1}.title p{color:var(--muted);font-size:12px;margin-top:5px}
+.actions{display:flex;gap:10px;align-items:center}
+.btn{height:38px;display:inline-flex;align-items:center;gap:8px;padding:0 13px;border-radius:8px;background:var(--surface);border:1px solid var(--border2);color:var(--text);font-weight:700;box-shadow:0 5px 12px rgba(30,48,80,.04)}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{background:var(--blue2);color:#fff}
+.btn.icon{width:38px;padding:0;justify-content:center}.btn i{font-size:18px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.content{padding:24px 28px 34px}
+.section{display:none}
+.section.active{display:block}
+.grid-two{display:grid;grid-template-columns:.95fr 1.35fr;gap:16px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 12px 28px rgba(30,48,80,.06);overflow:hidden}
+.card-head{min-height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--border)}
+.card-title{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}.card-title i{color:var(--blue)}
+.card-body{padding:18px}
+.field{margin-bottom:14px}
+.field label{font-size:12px;font-weight:800;color:var(--muted);display:block;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border2);border-radius:8px;padding:10px 12px;background:#fff;color:var(--text)}
+.field textarea{min-height:80px;resize:vertical}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chip-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{border:1px solid var(--border2);border-radius:8px;padding:9px 10px;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface2);display:flex;align-items:center;gap:8px;text-align:left}
+.chip i{font-size:16px;color:var(--soft)}
+.chip.on{background:var(--blueg);border-color:var(--blue);color:var(--blue)}
+.chip.on i{color:var(--blue)}
+.generate-btn{width:100%;height:48px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;font-weight:800;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 14px 30px rgba(37,99,235,.25);margin-top:6px}
+.generate-btn:hover{filter:brightness(1.05)}
+.generate-btn:disabled{opacity:.6}
+.output-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;color:var(--soft)}
+.output-empty i{font-size:44px;color:var(--border2);margin-bottom:14px}
+.loading-box{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px;gap:16px}
+.spinner{width:40px;height:40px;border-radius:50%;border:4px solid var(--blueg);border-top-color:var(--blue);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-box strong{font-size:13px;color:var(--muted)}
+.letterhead{padding:20px 20px 16px;border-bottom:2px solid var(--blue);display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.letterhead .lh-brand{display:flex;align-items:center;gap:10px}
+.letterhead h2{font-size:17px}
+.letterhead p{font-size:12px;color:var(--muted);margin-top:2px}
+.lh-meta{text-align:right;font-size:12px;color:var(--muted)}
+.lh-meta strong{display:block;color:var(--text);font-size:13px}
+.boq-table-wrap{padding:0 20px;overflow-x:auto}
+table.boq{width:100%;border-collapse:collapse;font-size:12.5px;margin:14px 0}
+table.boq th{text-align:left;background:var(--surface2);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:9px 10px;border-bottom:1px solid var(--border)}
+table.boq td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+table.boq tbody tr{background:#fff;animation:rowIn .35s ease both}
+table.boq tbody tr:nth-child(even){background:var(--surface2)}
+table.boq tbody tr.subtotal-row{background:var(--blueg)!important;font-weight:800}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+td[contenteditable="true"]{outline:1px dashed var(--blue);background:#fffef2}
+.cat-badge{display:inline-flex;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:800}
+.cat-badge.Civil{background:var(--purpleg);color:var(--purple)}
+.cat-badge.Electrical{background:var(--blueg);color:var(--blue)}
+.cat-badge.Safety{background:var(--amberg);color:#b45309}
+.summary-box{margin:16px 20px 20px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);padding:16px}
+.summary-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;color:var(--muted)}
+.summary-row.total{border-top:1px solid var(--border2);margin-top:6px;padding-top:12px;font-size:16px;font-weight:900;color:var(--text)}
+.output-actions{display:flex;gap:10px;padding:0 20px 20px;flex-wrap:wrap}
+.template-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.template-card{border:1px solid var(--border);border-radius:8px;padding:16px;background:var(--surface);cursor:pointer;transition:.15s}
+.template-card:hover{border-color:var(--blue);box-shadow:0 12px 24px rgba(37,99,235,.08);transform:translateY(-1px)}
+.template-card i{font-size:26px;color:var(--blue);margin-bottom:10px}
+.template-card h3{font-size:14px;margin-bottom:5px}
+.template-card p{font-size:12px;color:var(--muted);line-height:1.5}
+.saved-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.saved-card{border:1px solid var(--border);border-radius:8px;padding:16px;background:var(--surface);cursor:pointer}
+.saved-card:hover{border-color:var(--blue)}
+.saved-card h3{font-size:14px;margin-bottom:4px}
+.saved-card .meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.saved-card .amt{margin-top:10px;font-weight:800;color:var(--blue)}
+.settings-form{max-width:480px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border-radius:999px;background:var(--greeng);color:#047857;font-size:12px;font-weight:800;margin-bottom:14px}
+.toast{position:fixed;right:24px;bottom:24px;background:#0f172a;color:#fff;padding:12px 14px;border-radius:8px;box-shadow:0 16px 40px rgba(15,23,42,.25);display:none;font-weight:700;z-index:30}
+.toast.show{display:block}
+@media print{
+  .sidebar,.topbar,.grid-two>.card:first-child,.output-actions,.card-head,.preview-toolbar{display:none!important}
+  .content{padding:0}
+  .card{box-shadow:none;border:none}
+  .doc-wrap{padding:0}
+  tr{page-break-inside:avoid}
+  .doc-footer{position:fixed;bottom:0;width:100%}
+}
+@media(max-width:1100px){.portal{grid-template-columns:1fr}.sidebar{position:static;height:auto}.grid-two,.template-grid,.saved-grid,.field-row,.chip-grid{grid-template-columns:1fr}.topbar{position:static}}
+
+/* ── DOCUMENT STYLES (Professional Letterhead) ── */
+.doc-wrap{padding:20px}
+.doc{background:#fff;color:#132033;font-size:11.5px;font-family:var(--font)}
+.letterhead-doc{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:3px solid var(--blue);margin-bottom:18px}
+.lh-left h2{font-size:20px;margin:0 0 2px;font-weight:800;color:#111}
+.lh-left .tagline{font-size:11px;color:var(--blue);font-weight:700;margin-bottom:5px}
+.lh-left .addr{font-size:10.5px;color:var(--muted);line-height:1.6}
+.lh-right{text-align:right;font-size:10.5px;color:var(--muted);line-height:1.7}
+.lh-right b{color:var(--text)}
+.doc-meta{display:flex;justify-content:space-between;margin-bottom:18px;gap:20px}
+.doc-meta-box{font-size:11px;line-height:1.7}
+.doc-lbl{color:var(--soft);font-weight:700;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px}
+.doc-qno{font-size:14px;font-weight:800;color:#111}
+.to-block{background:var(--surface2);border-left:3px solid var(--blue);padding:9px 13px;border-radius:0 6px 6px 0;font-size:11px;line-height:1.7}
+.to-block b{display:block;font-size:13px;color:#111;margin-bottom:1px}
+.doc-h2{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#111;margin:20px 0 8px;display:flex;align-items:center;gap:7px}
+.doc-h2::before{content:"";width:3px;height:13px;background:var(--blue);border-radius:2px;flex-shrink:0}
+.doc-summary-box{margin:14px 0 4px;margin-left:auto;width:260px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.doc-summary-row{display:flex;justify-content:space-between;font-size:11.5px;padding:4px 0;color:var(--muted)}
+.doc-summary-row.total{border-top:1px solid var(--border2);margin-top:6px;padding-top:9px;font-size:14px;font-weight:900;color:var(--text)}
+.doc-summary-row.total .val{color:var(--blue)}
+.sign-block{display:flex;justify-content:space-between;margin-top:36px;padding-top:14px;border-top:1px dashed var(--border2)}
+.sign-block .sig{font-size:11px;color:var(--muted);line-height:1.9}
+.sign-block .sig .line{margin-top:28px;border-top:1px solid var(--border2);width:180px;padding-top:5px;font-size:10px;color:var(--soft)}
+.doc-footer{margin-top:20px;text-align:center;font-size:9.5px;color:var(--soft);border-top:1px dashed var(--border);padding-top:10px}
+ul.doc-bullets{margin:0;padding-left:16px;font-size:11px;line-height:1.85;color:var(--text)}
+ul.doc-bullets.excl li::marker{color:var(--red)}
+.notes-box{background:var(--amberg);border:1px solid #f0d080;border-radius:6px;padding:8px 12px;font-size:10.5px;color:#6b5000;line-height:1.6;margin-top:6px}
+
+</style>
+</head>
+<body>
+<div class="portal">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <div class="brand-icon"><i class="ti ti-bolt"></i></div>
+        <div><div class="brand-name">Muktai Power Solutions</div><div class="brand-sub">BOQ Generator</div></div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-title">Workspace</div>
+      <button class="nav-item active" data-nav="new" onclick="goSection('new',this)"><i class="ti ti-file-plus"></i>New BOQ</button>
+      <button class="nav-item" data-nav="saved" onclick="goSection('saved',this)"><i class="ti ti-folder"></i>Saved BOQs <span class="badge" id="savedCountBadge">0</span></button>
+      <button class="nav-item" data-nav="templates" onclick="goSection('templates',this)"><i class="ti ti-template"></i>Templates</button>
+      <div class="nav-title">Account</div>
+      <button class="nav-item" data-nav="settings" onclick="goSection('settings',this)"><i class="ti ti-settings"></i>Settings</button>
+    </nav>
+    <div class="nav-title" style="padding-left:22px">Recent Saved</div>
+    <div class="saved-mini-list" id="savedMiniList"></div>
+    <div class="status-box" id="apiStatusBox">Checking API key...</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="title">
+        <h1 id="topTitle">New Bill of Quantities</h1>
+        <p id="topSub">Fill in project details and let AI generate a detailed BOQ estimate.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="goSection('templates')"><i class="ti ti-template"></i><span>Templates</span></button>
+        <button class="btn" onclick="goSection('settings')"><i class="ti ti-key"></i><span>API Key</span></button>
+      </div>
+    </header>
+
+    <section class="content">
+
+      <!-- NEW BOQ -->
+      <div class="section active" id="section-new">
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-head"><div class="card-title"><i class="ti ti-forms"></i>Project Details</div></div>
+            <div class="card-body">
+              <div class="field"><label>Project Name</label><input id="f_projectName" type="text" placeholder="e.g. Nagpur Warehouse Complex"></div>
+              <div class="field"><label>Client Name</label><input id="f_clientName" type="text" placeholder="e.g. ABC Logistics Pvt Ltd"></div>
+              <div class="field-row">
+                <div class="field"><label>Project Type</label>
+                  <select id="f_projectType">
+                    <option>Electrical Installation</option>
+                    <option>Civil Construction</option>
+                    <option>Substation Work</option>
+                    <option>Solar Installation</option>
+                    <option>Industrial Wiring</option>
+                    <option>Combined Electrical + Civil</option>
+                  </select>
+                </div>
+                <div class="field"><label>Building Usage Type</label>
+                  <select id="f_buildingUsage">
+                    <option>Residential</option>
+                    <option>Commercial</option>
+                    <option>Industrial</option>
+                    <option>Government</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field"><label>Work Location</label><input id="f_workLocation" type="text" placeholder="e.g. MIDC, Nagpur, Maharashtra"></div>
+              <div class="field-row">
+                <div class="field"><label>Total Area (sq. ft.)</label><input id="f_totalArea" type="number" min="0" placeholder="e.g. 12000"></div>
+                <div class="field"><label>Number of Floors</label><input id="f_numFloors" type="number" min="1" placeholder="e.g. 2"></div>
+              </div>
+              <div class="field">
+                <label>Specific Work Scope</label>
+                <div class="chip-grid" id="scopeChips"></div>
+              </div>
+              <div class="field"><label>Estimated Start Date</label><input id="f_startDate" type="date"></div>
+              <div class="field"><label>Special Requirements</label><textarea id="f_specialReq" placeholder="Any special notes, brand preferences, site conditions, etc."></textarea></div>
+              <button class="generate-btn" id="generateBtn" onclick="generateBOQ()"><i class="ti ti-bolt"></i>Generate BOQ</button>
+            </div>
+          </div>
+
+          <div class="card" id="outputCard">
+            <div class="card-head"><div class="card-title"><i class="ti ti-table"></i>Generated BOQ</div>
+              <span id="outputStatusPill" class="eyebrow" style="display:none"><i class="ti ti-sparkles"></i>AI Generated</span>
+            </div>
+            <div id="outputBody">
+              <div class="output-empty">
+                <i class="ti ti-file-invoice"></i>
+                <div>Fill the form and click <strong>Generate BOQ</strong> to create an AI-powered Bill of Quantities.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAVED BOQS -->
+      <div class="section" id="section-saved">
+        <div class="card">
+          <div class="card-head"><div class="card-title"><i class="ti ti-folder"></i>Saved BOQs</div></div>
+          <div class="card-body">
+            <div class="saved-grid" id="savedGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEMPLATES -->
+      <div class="section" id="section-templates">
+        <div class="card">
+          <div class="card-head"><div class="card-title"><i class="ti ti-template"></i>Quick Start Templates</div></div>
+          <div class="card-body">
+            <div class="template-grid" id="templateGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="section" id="section-settings">
+        <div class="card">
+          <div class="card-head"><div class="card-title"><i class="ti ti-key"></i>Gemini API Settings</div></div>
+          <div class="card-body settings-form">
+            <div class="eyebrow"><i class="ti ti-info-circle"></i>Get a free key at openrouter.ai/keys</div>
+            <div class="field"><label>OpenRouter API Key (sk-or-v1-...)</label><input id="s_apiKey" type="password" placeholder="sk-or-v1-..."></div>
+            <div class="field"><label>Model</label>
+              <select id="s_model">
+              <option value="openrouter/free">Free Models Router (auto-selects a working free model)</option>
+              <option value="google/gemma-4-26b-a4b-it:free">Gemma 4 26B (Free)</option>
+            </select>
+            </div>
+            <button class="btn primary" onclick="saveSettings()"><i class="ti ti-device-floppy"></i>Save Settings</button>
+            <div style="margin-top:12px;padding:12px;border-radius:8px;background:var(--blueg);border:1px solid #c8dcff;color:#1e40af;font-size:12px;line-height:1.6">
+              Sign up free at <strong>openrouter.ai</strong> → Go to Keys → Create Key → paste above.<br>All models marked (Free) have no cost.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SCOPE_OPTIONS = [
+  ['Foundation Work','shovel'],['RCC Structure','building'],['Roofing','home'],
+  ['Internal Wiring','plug'],['External Wiring','cable-car'],['Earthing System','plug-connected'],
+  ['Lightning Protection','bolt'],['Panel Board Installation','device-desktop-analytics'],
+  ['Cable Laying','cable'],['Street Lighting','bulb'],['CCTV and Security','camera'],
+  ['Fire Alarm System','flame'],['HVAC Electrical','air-conditioning'],['Solar Panels','solar-panel']
+];
+
+const TEMPLATES = [
+  {name:'Residential Wiring',icon:'home-bolt',desc:'Standard internal wiring for a residential building.',
+    data:{projectType:'Electrical Installation',buildingUsage:'Residential',totalArea:2000,numFloors:2,
+    scope:['Internal Wiring','Earthing System','Panel Board Installation','Lightning Protection']}},
+  {name:'Commercial Substation',icon:'transform',desc:'33kV substation work for commercial/industrial supply.',
+    data:{projectType:'Substation Work',buildingUsage:'Commercial',totalArea:5000,numFloors:1,
+    scope:['Foundation Work','RCC Structure','Panel Board Installation','Cable Laying','Earthing System']}},
+  {name:'Industrial Wiring',icon:'building-factory-2',desc:'Heavy-duty wiring and panel work for a factory unit.',
+    data:{projectType:'Industrial Wiring',buildingUsage:'Industrial',totalArea:15000,numFloors:1,
+    scope:['Internal Wiring','External Wiring','Panel Board Installation','Cable Laying','Earthing System','HVAC Electrical']}},
+  {name:'Solar Rooftop',icon:'solar-panel',desc:'Rooftop solar installation with grid-tie electrical work.',
+    data:{projectType:'Solar Installation',buildingUsage:'Commercial',totalArea:8000,numFloors:1,
+    scope:['Solar Panels','Panel Board Installation','Earthing System','Cable Laying']}},
+  {name:'Civil + Electrical Combo',icon:'building-community',desc:'Full civil and electrical scope for new construction.',
+    data:{projectType:'Combined Electrical + Civil',buildingUsage:'Government',totalArea:20000,numFloors:3,
+    scope:['Foundation Work','RCC Structure','Roofing','Internal Wiring','External Wiring','Earthing System','Panel Board Installation','Fire Alarm System']}},
+  {name:'Site Security Package',icon:'shield-lock',desc:'CCTV, fire alarm and safety systems for a site.',
+    data:{projectType:'Electrical Installation',buildingUsage:'Commercial',totalArea:6000,numFloors:2,
+    scope:['CCTV and Security','Fire Alarm System','Earthing System']}}
+];
+
+let selectedScope = new Set();
+let currentBOQ = null; // {form, items, project_summary, generatedAt}
+let editMode = false;
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+function goSection(name, el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('section-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  (el || document.querySelector(`.nav-item[data-nav="${name}"]`))?.classList.add('active');
+  const titles = {new:['New Bill of Quantities','Fill in project details and let AI generate a detailed BOQ estimate.'],
+    saved:['Saved BOQs','Previously generated and saved Bills of Quantities.'],
+    templates:['Quick Start Templates','Prefill the form with a common project type.'],
+    settings:['Settings','Configure your Gemini API key and model.']};
+  document.getElementById('topTitle').textContent = titles[name][0];
+  document.getElementById('topSub').textContent = titles[name][1];
+  if(name==='saved') renderSavedGrid();
+}
+
+function renderScopeChips(){
+  const wrap = document.getElementById('scopeChips');
+  wrap.innerHTML = SCOPE_OPTIONS.map(([label,icon])=>
+    `<button type="button" class="chip" data-label="${label}" onclick="toggleScope(this,'${label}')"><i class="ti ti-${icon}"></i>${label}</button>`
+  ).join('');
+}
+function toggleScope(el,label){
+  if(selectedScope.has(label)){selectedScope.delete(label);el.classList.remove('on');}
+  else{selectedScope.add(label);el.classList.add('on');}
+}
+
+function renderTemplateGrid(){
+  const wrap = document.getElementById('templateGrid');
+  wrap.innerHTML = TEMPLATES.map((t,i)=>
+    `<div class="template-card" onclick="applyTemplate(${i})">
+      <i class="ti ti-${t.icon}"></i><h3>${t.name}</h3><p>${t.desc}</p>
+    </div>`).join('');
+}
+function applyTemplate(i){
+  const t = TEMPLATES[i].data;
+  document.getElementById('f_projectType').value = t.projectType;
+  document.getElementById('f_buildingUsage').value = t.buildingUsage;
+  document.getElementById('f_totalArea').value = t.totalArea;
+  document.getElementById('f_numFloors').value = t.numFloors;
+  selectedScope = new Set(t.scope);
+  document.querySelectorAll('.chip').forEach(c=>{
+    c.classList.toggle('on', selectedScope.has(c.dataset.label));
+  });
+  goSection('new');
+  toast('Template "'+TEMPLATES[i].name+'" applied.');
+}
+
+// ---------- Settings ----------
+function getSettings(){
+  return {
+    apiKey: localStorage.getItem('boq_or_key') || '',
+    model: localStorage.getItem('boq_or_model') || 'google/gemini-2.0-flash-exp:free'
+  };
+}
+function saveSettings(){
+  const key = document.getElementById('s_apiKey').value.trim();
+  const model = document.getElementById('s_model').value;
+  if(!key){toast('Please enter an API key.');return;}
+  localStorage.setItem('boq_or_key', key);
+  localStorage.setItem('boq_or_model', model);
+  toast('Settings saved.');
+  refreshApiStatus();
+}
+function refreshApiStatus(){
+  const {apiKey, model} = getSettings();
+  const box = document.getElementById('apiStatusBox');
+  document.getElementById('s_apiKey').value = apiKey;
+  document.getElementById('s_model').value = model;
+  if(apiKey){
+    box.className = 'status-box ok';
+    box.innerHTML = '<i class="ti ti-circle-check"></i> OpenRouter key set — ' + model.split('/').pop();
+  } else {
+    box.className = 'status-box bad';
+    box.innerHTML = '<i class="ti ti-alert-triangle"></i> No API key. Go to Settings.';
+  }
+}
+
+// ---------- Form collection ----------
+function collectForm(){
+  return {
+    projectName: document.getElementById('f_projectName').value.trim() || 'Untitled Project',
+    clientName: document.getElementById('f_clientName').value.trim() || 'Client',
+    projectType: document.getElementById('f_projectType').value,
+    workLocation: document.getElementById('f_workLocation').value.trim() || 'Maharashtra, India',
+    totalArea: document.getElementById('f_totalArea').value || 'Not specified',
+    numFloors: document.getElementById('f_numFloors').value || 'Not specified',
+    buildingUsage: document.getElementById('f_buildingUsage').value,
+    scope: Array.from(selectedScope),
+    startDate: document.getElementById('f_startDate').value || 'Not specified',
+    specialReq: document.getElementById('f_specialReq').value.trim() || 'None'
+  };
+}
+
+function buildPrompt(f){
+  const systemPrompt = `You are a senior electrical and civil quantity surveyor working at Muktai Power Solutions, an electrical and civil engineering firm in Maharashtra, India. You prepare detailed, realistic Bills of Quantities (BOQ) for construction and electrical projects using current Indian market rates (INR). You always respond with ONLY valid JSON matching the exact schema given, with no markdown formatting, no code fences, and no extra commentary.`;
+
+  const userPrompt = `Generate a detailed Bill of Quantities (BOQ) for the following project.
+
+Project Name: ${f.projectName}
+Client Name: ${f.clientName}
+Project Type: ${f.projectType}
+Work Location: ${f.workLocation}
+Total Area: ${f.totalArea} sq. ft.
+Number of Floors: ${f.numFloors}
+Building Usage Type: ${f.buildingUsage}
+Specific Work Scope: ${f.scope.length ? f.scope.join(', ') : 'General scope as per project type'}
+Estimated Start Date: ${f.startDate}
+Special Requirements: ${f.specialReq}
+
+Produce a realistic, itemized BOQ covering civil, electrical, and safety line items relevant to the scope above, with quantities and rates appropriate for the given area and floors, using current Indian market rates in INR.
+
+Return ONLY a JSON object with this exact schema:
+{
+  "items": [
+    {
+      "sl_no": number,
+      "work_description": string,
+      "unit": string,
+      "quantity": number,
+      "rate_per_unit_inr": number,
+      "amount_inr": number,
+      "category": "Civil" | "Electrical" | "Safety"
+    }
+  ],
+  "project_summary": {
+    "total_civil_cost": number,
+    "total_electrical_cost": number,
+    "contingency_5_percent": number,
+    "gst_18_percent": number,
+    "grand_total": number
+  }
+}
+
+Make sure amount_inr = quantity * rate_per_unit_inr for every item, and project_summary totals are consistent with the items listed.`;
+
+  return {systemPrompt, userPrompt};
+}
+
+// ----------  API call ----------
+async function callGemini(systemPrompt, userPrompt){
+  const {apiKey, model} = getSettings();
+  if(!apiKey) throw new Error('NO_API_KEY');
+
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + apiKey,
+      'HTTP-Referer': window.location.href,
+      'X-Title': 'Muktai BOQ Generator'
+    },
+    body: JSON.stringify({
+      model: model,
+      messages: [
+        {role: 'system', content: systemPrompt},
+        {role: 'user', content: userPrompt}
+      ],
+      temperature: 0.4
+    })
+  });
+
+  if(!res.ok){
+    const errText = await res.text().catch(()=>'');
+    throw new Error('API_ERROR: ' + res.status + ' ' + errText.slice(0,300));
+  }
+
+  const data = await res.json();
+  const text = data?.choices?.[0]?.message?.content || '';
+  if(!text) throw new Error('EMPTY_RESPONSE');
+
+  const cleaned = text.trim().replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+  return JSON.parse(cleaned);
+}
+
+// ---------- Generate ----------
+async function generateBOQ(){
+  const {apiKey} = getSettings();
+  if(!apiKey){
+    toast('Please set your Gemini API key in Settings first.');
+    goSection('settings');
+    return;
+  }
+
+  const form = collectForm();
+  const {systemPrompt, userPrompt} = buildPrompt(form);
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i>Generating...';
+
+  document.getElementById('outputBody').innerHTML = `
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <strong>Generating BOQ using AI...</strong>
+    </div>`;
+  document.getElementById('outputStatusPill').style.display = 'none';
+
+  try{
+    const parsed = await callGemini(systemPrompt, userPrompt);
+    if(!parsed.items || !Array.isArray(parsed.items)) throw new Error('BAD_SCHEMA');
+
+    currentBOQ = {
+      form,
+      items: parsed.items,
+      project_summary: parsed.project_summary || {},
+      generatedAt: new Date().toISOString()
+    };
+    renderBOQ(currentBOQ);
+    toast('BOQ generated successfully.');
+  }catch(err){
+    console.error(err);
+    let msg = 'Something went wrong while generating the BOQ.';
+    if(String(err.message).includes('NO_API_KEY')) msg = 'No API key set. Please add one in Settings.';
+    else if(String(err.message).includes('API_ERROR')) msg = 'Gemini API error — check your API key or model.';
+    else if(String(err.message).includes('BAD_SCHEMA') || err instanceof SyntaxError) msg = 'AI response could not be parsed. Please try again.';
+    document.getElementById('outputBody').innerHTML = `
+      <div class="output-empty">
+        <i class="ti ti-alert-triangle" style="color:var(--red)"></i>
+        <div>${msg}</div>
+      </div>`;
+    toast(msg);
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-bolt"></i>Generate BOQ';
+  }
+}
+
+// ---------- Render ----------
+function computeCategoryTotals(items){
+  const totals = {Civil:0, Electrical:0, Safety:0};
+  items.forEach(it=>{
+    const cat = totals.hasOwnProperty(it.category) ? it.category : 'Electrical';
+    totals[cat] += Number(it.amount_inr)||0;
+  });
+  return totals;
+}
+
+function fmt(n){
+  const num = Number(n)||0;
+  return '₹' + num.toLocaleString('en-IN', {maximumFractionDigits:0});
+}
+
+function renderBOQ(boq){
+  const {form, items, project_summary} = boq;
+
+  // ── Compute totals ──
+  const catTotals = {Civil:0, Electrical:0, Safety:0};
+  items.forEach(it => {
+    const c = catTotals.hasOwnProperty(it.category) ? it.category : 'Electrical';
+    catTotals[c] += Number(it.amount_inr) || 0;
+  });
+
+  const civilTotal       = project_summary.total_civil_cost        ?? catTotals.Civil;
+  const electricalTotal  = project_summary.total_electrical_cost   ?? (catTotals.Electrical + catTotals.Safety);
+  const subtotal         = civilTotal + electricalTotal;
+  const contingency      = project_summary.contingency_5_percent   ?? Math.round(subtotal * 0.05);
+  const gst              = project_summary.gst_18_percent          ?? Math.round((subtotal + contingency) * 0.18);
+  const grandTotal       = project_summary.grand_total             ?? (subtotal + contingency + gst);
+
+  // ── Group items by category ──
+  const grouped = {Civil:[], Electrical:[], Safety:[]};
+  items.forEach(it => {
+    const c = grouped.hasOwnProperty(it.category) ? it.category : 'Electrical';
+    grouped[c].push(it);
+  });
+
+  // ── Build table rows ──
+  let rowsHtml = '';
+  ['Civil','Electrical','Safety'].forEach(cat => {
+    if (!grouped[cat].length) return;
+
+    // Category header row
+    rowsHtml += `<tr style="background:var(--blueg)">
+      <td colspan="${editMode ? 8 : 7}" style="font-weight:800;color:var(--blue2);font-size:10px;text-transform:uppercase;padding:7px 10px;letter-spacing:.4px">${cat} Works</td>
+    </tr>`;
+
+    grouped[cat].forEach((it, idx) => {
+      rowsHtml += `<tr style="animation-delay:${idx*0.03}s">
+        <td>${it.sl_no ?? ''}</td>
+        <td contenteditable="${editMode}" data-field="work_description" style="${editMode ? 'outline:1px dashed #4f8ef7;background:#fffef2' : ''}">${it.work_description ?? ''}</td>
+        <td contenteditable="${editMode}" data-field="unit" style="${editMode ? 'outline:1px dashed #4f8ef7;background:#fffef2' : ''}">${it.unit ?? ''}</td>
+        <td contenteditable="${editMode}" data-field="quantity" onblur="recalcRow(this)" style="${editMode ? 'outline:1px dashed #4f8ef7;background:#fffef2;text-align:right' : 'text-align:right'}">${it.quantity ?? ''}</td>
+        <td contenteditable="${editMode}" data-field="rate_per_unit_inr" onblur="recalcRow(this)" style="${editMode ? 'outline:1px dashed #4f8ef7;background:#fffef2;text-align:right' : 'text-align:right'}">${fmt(it.rate_per_unit_inr)}</td>
+        <td data-field="amount_inr" style="text-align:right;font-weight:700">${fmt(it.amount_inr)}</td>
+        <td>${editMode
+          ? `<select class="cat-select" onchange="updateCategory(this,'${cat}')" style="border:1px solid var(--border2);border-radius:6px;padding:3px 6px;font-size:11px;font-weight:800;background:#fff">
+               <option ${cat==='Civil'?'selected':''}>Civil</option>
+               <option ${cat==='Electrical'?'selected':''}>Electrical</option>
+               <option ${cat==='Safety'?'selected':''}>Safety</option>
+             </select>`
+          : `<span class="cat-badge ${cat}">${cat}</span>`}
+        </td>
+        ${editMode ? `<td><button onclick="removeRow(this)" style="background:var(--redg);color:var(--red);border-radius:6px;padding:4px 8px;font-size:11px;font-weight:800;border:1px solid #fca5a5;cursor:pointer">✕</button></td>` : ''}
+      </tr>`;
+    });
+
+    // Category subtotal row
+    const catSum = grouped[cat].reduce((s, it) => s + (Number(it.amount_inr)||0), 0);
+    rowsHtml += `<tr style="background:var(--surface2)">
+      <td colspan="5" style="text-align:right;font-weight:800;font-size:11px;color:var(--muted);">${cat} Subtotal</td>
+      <td style="text-align:right;font-weight:800">₹${fmt(catSum)}</td>
+      <td></td>
+      ${editMode ? '<td></td>' : ''}
+    </tr>`;
+  });
+
+  // ── BOQ Reference number ──
+  const boqNo = `MPS/BOQ/${new Date(boq.generatedAt).getFullYear()}/${String(Math.floor(Math.random()*900)+100)}`;
+
+  // ── Render ──
+  document.getElementById('outputStatusPill').style.display = 'inline-flex';
+
+  document.getElementById('outputBody').innerHTML = `
+    <div class="doc-wrap">
+      <div class="doc">
+
+        <!-- LETTERHEAD -->
+        <div class="letterhead-doc">
+          <div class="lh-left">
+            <h2>Muktai Power Solutions</h2>
+            <div class="tagline">Electrical &amp; Civil Engineering Contractors</div>
+            <div class="addr">
+              Amravati, Maharashtra, India · MSME Registered<br>
+              Ph: <strong>+91 98459 71234</strong> · info@muktaipower.com
+            </div>
+          </div>
+          <div class="lh-right">
+            GSTIN: <b>27ABCDE1234F1Z5</b><br>
+            License: <b>Class A Electrical</b><br>
+            ISO: <b>9001:2015 Certified</b><br>
+            www.muktaipower.com
+          </div>
+        </div>
+
+        <!-- DOC META -->
+        <div class="doc-meta">
+          <div class="doc-meta-box">
+            <div class="to-block">
+              <span class="doc-lbl">Bill of Quantities Prepared For</span>
+              <b>${form.clientName || '—'}</b>
+              ${form.workLocation ? form.workLocation + '<br>' : ''}
+              ${form.buildingUsage ? 'Usage: ' + form.buildingUsage : ''}
+            </div>
+          </div>
+          <div class="doc-meta-box" style="text-align:right">
+            <div class="doc-lbl">BOQ Reference No.</div>
+            <div class="doc-qno">${boqNo}</div>
+            <div style="margin-top:6px"><span class="doc-lbl">Prepared On: </span>${new Date(boq.generatedAt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</div>
+            ${form.startDate && form.startDate !== 'Not specified' ? `<div><span class="doc-lbl">Est. Start: </span>${form.startDate}</div>` : ''}
+            ${form.totalArea && form.totalArea !== 'Not specified' ? `<div><span class="doc-lbl">Total Area: </span>${form.totalArea} sq.ft.</div>` : ''}
+          </div>
+        </div>
+
+        <!-- PROJECT -->
+        <div class="doc-h2">Project Details</div>
+        <p style="font-size:12px;color:var(--text);margin:0 0 2px">
+          <b>${form.projectName}</b> — ${form.projectType}
+        </p>
+        <p style="font-size:11px;color:var(--muted);margin:4px 0 0;line-height:1.7">
+          ${form.workLocation ? 'Location: ' + form.workLocation : ''}
+          ${form.numFloors && form.numFloors !== 'Not specified' ? ' · Floors: ' + form.numFloors : ''}
+          ${form.buildingUsage ? ' · Usage: ' + form.buildingUsage : ''}
+        </p>
+        ${form.scope && form.scope.length ? `<p style="font-size:11px;color:var(--muted);margin:4px 0 0">Scope: ${form.scope.join(', ')}</p>` : ''}
+
+        <!-- BOQ TABLE -->
+        <div class="doc-h2">Itemized Bill of Quantities</div>
+        <div style="overflow-x:auto">
+          <table class="boq">
+            <thead>
+              <tr>
+                <th>Sl</th>
+                <th>Description of Work</th>
+                <th>Unit</th>
+                <th style="text-align:right">Qty</th>
+                <th style="text-align:right">Rate ₹</th>
+                <th style="text-align:right">Amount ₹</th>
+                <th>Category</th>
+                ${editMode ? '<th>Action</th>' : ''}
+              </tr>
+            </thead>
+            <tbody id="boqTbody">${rowsHtml}</tbody>
+          </table>
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="doc-summary-box">
+          <div class="doc-summary-row"><span>Civil Works Total</span><span>₹${fmt(civilTotal)}</span></div>
+          <div class="doc-summary-row"><span>Electrical Works Total</span><span>₹${fmt(electricalTotal)}</span></div>
+          <div class="doc-summary-row"><span>Subtotal</span><span>₹${fmt(subtotal)}</span></div>
+          <div class="doc-summary-row"><span>Contingency (5%)</span><span>₹${fmt(contingency)}</span></div>
+          <div class="doc-summary-row"><span>GST @ 18%</span><span>₹${fmt(gst)}</span></div>
+          <div class="doc-summary-row total"><span>Grand Total</span><span class="val">₹${fmt(grandTotal)}</span></div>
+        </div>
+        <p style="font-size:10px;color:var(--soft);margin:6px 0 0"><i>* GST @ 18% applicable on subtotal + contingency as per Government norms.</i></p>
+
+        <!-- SCOPE -->
+        ${form.scope && form.scope.length ? `
+        <div class="doc-h2">Scope of Work</div>
+        <ul class="doc-bullets">
+          ${form.scope.map(s => `<li>${s}</li>`).join('')}
+        </ul>` : ''}
+
+        <!-- SPECIAL REQUIREMENTS / NOTES -->
+        ${form.specialReq && form.specialReq !== 'None' ? `
+        <div class="doc-h2">Special Requirements &amp; Notes</div>
+        <div class="notes-box">${form.specialReq}</div>` : ''}
+
+        <!-- TERMS -->
+        <div class="doc-h2">Terms &amp; Conditions</div>
+        <ol class="doc-bullets">
+          <li>This BOQ is valid for 30 days from the date of preparation.</li>
+          <li>Rates are based on current market prices for the Amravati / Maharashtra region (2026).</li>
+          <li>Any variation in scope or design will be priced separately with written approval.</li>
+          <li>GST @ 18% is applicable and will be charged extra on the taxable amount.</li>
+          <li>Payment: 30% advance, balance as per work progress milestones.</li>
+          <li>Contractor is not responsible for delays due to site non-readiness or force majeure.</li>
+          <li>Material procurement subject to availability; equivalent ISI-marked alternatives may be used.</li>
+          <li>Warranty: 12 months on workmanship from date of completion.</li>
+        </ol>
+
+        <!-- SIGNATURE -->
+        <div class="sign-block">
+          <div class="sig">
+            Prepared by<br>
+            <b>Muktai Power Solutions</b>
+            <div class="line">Estimation Engineer</div>
+          </div>
+          <div class="sig" style="text-align:right">
+            For <b>Muktai Power Solutions</b>
+            <div class="line" style="margin-left:auto">Authorized Signatory</div>
+          </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="doc-footer">
+          Computer-generated BOQ · Muktai Power Solutions, Amravati, Maharashtra · GSTIN: 27ABCDE1234F1Z5 · www.muktaipower.com
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ACTION BUTTONS (below doc, hidden on print) -->
+    <div class="output-actions" style="padding:16px 20px">
+      <button class="btn primary" onclick="window.print()"><i class="ti ti-file-download"></i>Download as PDF</button>
+      <button class="btn" onclick="saveCurrentBOQ()"><i class="ti ti-device-floppy"></i>Save BOQ</button>
+      <button class="btn" onclick="toggleEdit()"><i class="ti ti-edit"></i>${editMode ? 'Done Editing' : 'Edit Table'}</button>
+      ${editMode ? `<button class="btn" onclick="addRow()" style="background:var(--greeng);border-color:var(--green);color:#047857"><i class="ti ti-plus"></i>Add Row</button>` : ''}
+    </div>
+  `;
+}
+
+function toggleEdit(){
+  if(editMode){
+    // sync all rows from DOM back into currentBOQ.items before leaving edit mode
+    syncTableToData();
+  }
+  editMode = !editMode;
+  if(currentBOQ) renderBOQ(currentBOQ);
+  toast(editMode ? 'Edit mode on — click a cell to change it.' : 'Edit mode off.');
+}
+
+function syncTableToData(){
+  if(!currentBOQ) return;
+  const tbody = document.getElementById('boqTbody');
+  if(!tbody) return;
+  const newItems = [];
+
+  const rows = tbody.querySelectorAll('tr');
+  let currentCat = 'Electrical';
+
+  rows.forEach(tr => {
+    // detect category header rows (no data-field cells)
+    if (!tr.querySelector('[data-field]')) {
+      // it's a category header or subtotal row — just track the category
+      const txt = tr.textContent.trim().toUpperCase();
+      if (txt.includes('CIVIL')) currentCat = 'Civil';
+      else if (txt.includes('ELECTRICAL')) currentCat = 'Electrical';
+      else if (txt.includes('SAFETY')) currentCat = 'Safety';
+      return; // skip, don't add to items
+    }
+
+    const descEl  = tr.querySelector('[data-field="work_description"]');
+    const unitEl  = tr.querySelector('[data-field="unit"]');
+    const qtyEl   = tr.querySelector('[data-field="quantity"]');
+    const rateEl  = tr.querySelector('[data-field="rate_per_unit_inr"]');
+    const amtEl   = tr.querySelector('[data-field="amount_inr"]');
+
+    if (!descEl) return;
+
+    const desc = descEl.textContent.trim();
+    const unit = unitEl?.textContent.trim() || '';
+    const qty  = parseFloat(qtyEl?.textContent.replace(/[^0-9.]/g, '')) || 0;
+    const rate = parseFloat(rateEl?.textContent.replace(/[^0-9.]/g, '')) || 0;
+    const amt  = parseFloat(amtEl?.textContent.replace(/[^0-9.]/g, '')) || (qty * rate);
+
+    // get category from dropdown if in edit mode, else use tracked category
+    const catSelect = tr.querySelector('.cat-select');
+    const cat = catSelect ? catSelect.value : currentCat;
+
+    const slNo = tr.children[0]?.textContent.trim();
+
+    newItems.push({
+      sl_no: Number(slNo) || newItems.length + 1,
+      work_description: desc,
+      unit,
+      quantity: qty,
+      rate_per_unit_inr: rate,
+      amount_inr: amt,
+      category: cat
+    });
+  });
+
+  currentBOQ.items = newItems;
+
+  // recompute summary
+  const civilTotal      = newItems.filter(i=>i.category==='Civil').reduce((s,i)=>s+i.amount_inr, 0);
+  const electricalTotal = newItems.filter(i=>i.category==='Electrical').reduce((s,i)=>s+i.amount_inr, 0);
+  const safetyTotal     = newItems.filter(i=>i.category==='Safety').reduce((s,i)=>s+i.amount_inr, 0);
+  const subtotal        = civilTotal + electricalTotal + safetyTotal;
+  const contingency     = Math.round(subtotal * 0.05);
+  const gst             = Math.round((subtotal + contingency) * 0.18);
+
+  currentBOQ.project_summary = {
+    total_civil_cost:      civilTotal,
+    total_electrical_cost: electricalTotal + safetyTotal,
+    contingency_5_percent: contingency,
+    gst_18_percent:        gst,
+    grand_total:           subtotal + contingency + gst
+  };
+}
+
+function recalcRow(cell){
+  const tr = cell.closest('tr');
+  const qtyEl = tr.querySelector('[data-field="quantity"]');
+  const rateEl = tr.querySelector('[data-field="rate_per_unit_inr"]');
+  const amountEl = tr.querySelector('[data-field="amount_inr"]');
+  const qty = parseFloat(qtyEl?.textContent) || 0;
+  const rate = parseFloat(rateEl?.textContent) || 0;
+  // only auto-recalc amount if qty or rate was edited, not if amount itself was edited
+  if(cell.dataset.field !== 'amount_inr'){
+    const amount = qty * rate;
+    if(amountEl) amountEl.textContent = fmt(amount);
+  }
+  if(currentBOQ){
+    const slNo = tr.children[0].textContent.trim();
+    const item = currentBOQ.items.find(it => String(it.sl_no) === slNo);
+    if(item){
+      item.quantity = qty;
+      item.rate_per_unit_inr = rate;
+      item.amount_inr = parseFloat(amountEl?.textContent.replace(/[₹,]/g,'')) || 0;
+      item.work_description = tr.querySelector('[data-field="work_description"]')?.textContent || item.work_description;
+      item.unit = tr.querySelector('[data-field="unit"]')?.textContent || item.unit;
+    }
+  }
+}
+
+function updateCategory(select, oldCat){
+  const tr = select.closest('tr');
+  const slNo = tr.children[0].textContent.trim();
+  if(currentBOQ){
+    const item = currentBOQ.items.find(it => String(it.sl_no) === slNo);
+    if(item) item.category = select.value;
+  }
+}
+
+function removeRow(btn){
+  const tr = btn.closest('tr');
+  const slNo = tr.children[0].textContent.trim();
+  if(currentBOQ){
+    currentBOQ.items = currentBOQ.items.filter(it => String(it.sl_no) !== slNo);
+  }
+  tr.remove();
+}
+
+function addRow(){
+  if(!currentBOQ) return;
+  const maxSl = currentBOQ.items.reduce((m,it)=>Math.max(m, Number(it.sl_no)||0), 0);
+  const newItem = {
+    sl_no: maxSl + 1,
+    work_description: 'New Item',
+    unit: 'LS',
+    quantity: 1,
+    rate_per_unit_inr: 0,
+    amount_inr: 0,
+    category: 'Electrical'
+  };
+  currentBOQ.items.push(newItem);
+  const tbody = document.getElementById('boqTbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${newItem.sl_no}</td>
+    <td contenteditable="true" data-field="work_description">${newItem.work_description}</td>
+    <td contenteditable="true" data-field="unit">${newItem.unit}</td>
+    <td contenteditable="true" data-field="quantity" onblur="recalcRow(this)">${newItem.quantity}</td>
+    <td contenteditable="true" data-field="rate_per_unit_inr" onblur="recalcRow(this)">${newItem.rate_per_unit_inr}</td>
+    <td contenteditable="true" data-field="amount_inr" onblur="recalcRow(this)">${fmt(newItem.amount_inr)}</td>
+    <td><select class="cat-select" onchange="updateCategory(this,'Electrical')" style="border:1px solid var(--border2);border-radius:6px;padding:3px 6px;font-size:11px;font-weight:800;background:#fff"><option>Civil</option><option selected>Electrical</option><option>Safety</option></select></td>
+    <td><button onclick="removeRow(this)" style="background:var(--redg);color:var(--red);border-radius:6px;padding:4px 8px;font-size:11px;font-weight:800;border:1px solid #fca5a5">✕ Remove</button></td>
+  `;
+  tbody.appendChild(tr);
+  tr.scrollIntoView({behavior:'smooth', block:'center'});
+  toast('New row added — fill in the details.');
+}
+
+// ---------- Save / Load ----------
+function getSavedList(){
+  return JSON.parse(localStorage.getItem('boq_saved_list') || '[]');
+}
+function setSavedList(list){
+  localStorage.setItem('boq_saved_list', JSON.stringify(list));
+  updateSavedBadge();
+  renderSavedMiniList();
+}
+function updateSavedBadge(){
+  document.getElementById('savedCountBadge').textContent = getSavedList().length;
+}
+
+function saveCurrentBOQ(){
+  if(!currentBOQ){toast('Generate a BOQ first.');return;}
+  const list = getSavedList();
+  const entry = {
+    id: Date.now(),
+    projectName: currentBOQ.form.projectName,
+    clientName: currentBOQ.form.clientName,
+    savedAt: new Date().toISOString(),
+    boq: currentBOQ
+  };
+  list.unshift(entry);
+  setSavedList(list);
+  toast('BOQ saved successfully.');
+}
+
+function renderSavedMiniList(){
+  const list = getSavedList().slice(0,5);
+  const wrap = document.getElementById('savedMiniList');
+  wrap.innerHTML = list.length ? list.map(e=>
+    `<div class="saved-mini" onclick="loadSavedBOQ(${e.id})">
+      <strong>${e.projectName}</strong>
+      <span>${new Date(e.savedAt).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}</span>
+    </div>`).join('') : `<div class="saved-mini" style="cursor:default"><span>No saved BOQs yet</span></div>`;
+}
+
+function renderSavedGrid(){
+  const list = getSavedList();
+  const wrap = document.getElementById('savedGrid');
+  wrap.innerHTML = list.length ? list.map(e=>{
+    const gt = e.boq.project_summary?.grand_total;
+    return `<div class="saved-card" onclick="loadSavedBOQ(${e.id})">
+      <h3>${e.projectName}</h3>
+      <div class="meta">
+        <span><i class="ti ti-user"></i> ${e.clientName}</span>
+        <span><i class="ti ti-calendar"></i> ${new Date(e.savedAt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</span>
+      </div>
+      ${gt ? `<div class="amt">${fmt(gt)}</div>` : ''}
+    </div>`;
+  }).join('') : `<div style="color:var(--muted);padding:10px">No saved BOQs yet. Generate one and click "Save BOQ".</div>`;
+}
+
+function loadSavedBOQ(id){
+  const list = getSavedList();
+  const entry = list.find(e=>e.id===id);
+  if(!entry){toast('Could not find that saved BOQ.');return;}
+  currentBOQ = entry.boq;
+  editMode = false;
+  goSection('new');
+  renderBOQ(currentBOQ);
+  toast('Loaded: '+entry.projectName);
+}
+
+// ---------- Init ----------
+renderScopeChips();
+renderTemplateGrid();
+refreshApiStatus();
+updateSavedBadge();
+renderSavedMiniList();
+</script>
+</body>
+</html>
