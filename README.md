@@ -1,4 +1,4 @@
-# ⚡ Muktai Power Solutions — Automated BOQ Generator
+#  Automated Bill of Quantites Generator
 
 An AI-powered **Bill of Quantities (BOQ) Generator** designed for electrical, civil, solar, substation, industrial wiring, and combined construction projects.
 
